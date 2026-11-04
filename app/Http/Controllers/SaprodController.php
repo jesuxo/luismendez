@@ -1589,30 +1589,37 @@ class SaprodController extends Controller
 
         try {
 
-            $comercial = session('comercialid') ;
+            $comercialid = session('comercialid') ;
 
-            $comercial    = Sacomercial::find($comercial);
+            $comercial    = Sacomercial::find($comercialid);
             $match        = $comercial->match;
 
             $comerciales = Sacomercial::where('match',$match)->get();
 
-            foreach ($comerciales as $comercial){
-                $newprod = new Saprod();
-                $newprod->fill($request->all());
-                $newprod->codprod   = substr($request->codprod,0,15);
+            foreach ($comerciales as $comerciali){
 
-                if(isset($request->preciodpro) and $request->preciodpro >0) {
-                    $newprod->preciodant  = 0;
-                    $newprod->preciod     = $request->preciodpro;
-                    $newprod->preciodpro  = $request->preciodpro;
-                }
-                if(isset($request->costod3) and $request->costod3 >0) {
-                    $newprod->costod  = $request->costod3;
-                    $newprod->costod2 = $request->costod3;
-                    $newprod->costod3 = $request->costod3;
-                }
-                $newprod->comercial = $comercial->id;
-                $newprod->save();
+                $existe = Saprod::where('codprod', $request->codprod)
+                    ->where('comercial', $comerciali->id)
+                    ->exists();
+
+                if(!$existe){
+                    $newprod = new Saprod();
+                    $newprod->fill($request->all());
+                    $newprod->codprod   = substr($request->codprod,0,15);
+
+                    if(isset($request->preciodpro) and $request->preciodpro >0) {
+                        $newprod->preciodant  = 0;
+                        $newprod->preciod     = $request->preciodpro;
+                        $newprod->preciodpro  = $request->preciodpro;
+                    }
+                    if(isset($request->costod3) and $request->costod3 >0) {
+                        $newprod->costod  = $request->costod3;
+                        $newprod->costod2 = $request->costod3;
+                        $newprod->costod3 = $request->costod3;
+                    }
+                    $newprod->comercial = $comerciali->id;
+                    $newprod->save();
+               }
             }
             return redirect()->route('productos.index');
 
