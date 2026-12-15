@@ -131,7 +131,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::resource('vendedores', \App\Http\Controllers\SavendController::class);
     Route::controller(\App\Http\Controllers\SavendController::class)->group(function () {
-        Route::get('savend/json', 'json');
+        Route::get('savend/json', 'json')->name('vendedores.json');
     });
 
     Route::controller(\App\Http\Controllers\SafactController::class)->group(function () {
