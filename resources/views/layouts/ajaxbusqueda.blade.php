@@ -67,7 +67,7 @@
                 @if(Auth::user() and auth()->user()->can('menu_inventario'))
                 <td class="text-end align-middle">
 
-                    ${{ number_format($producto->preciodpro, 2, ',', '.') }}
+                    ${{ number_format($producto->preciod, 2, ',', '.') }}
 
                 </td>
                 @endif

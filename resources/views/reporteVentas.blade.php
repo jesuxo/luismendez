@@ -328,12 +328,12 @@
                                 $totalcant      += $listavend['cant'];
                                 $tprecioventa   += $listavend['precioventa'];
                                 $tbasesuma      += $listavend['basesuma'];
-                                $costoxcantidad += $listavend['preciodpro'];
+                                $costoxcantidad += $listavend['preciod'];
                                 $restaxcantidad += $listavend['resta'];
 
                                 $utilidad = 0;
-                                if(!empty($listavend['preciodpro']) && $listavend['preciodpro'] > 0){
-                                    $utilidad = $listavend['resta'] / $listavend['preciodpro'];
+                                if(!empty($listavend['preciod']) && $listavend['preciod'] > 0){
+                                    $utilidad = $listavend['resta'] / $listavend['preciod'];
                                 }
                             @endphp
                             <tr>
@@ -341,7 +341,7 @@
                                 <td class="center">{{ number_format($listavend['cant'],0,',','.') }}</td>
                                 <td class="num">{{ number_format($listavend['precioventa'],2,',','.') }}</td>
                                 <td class="num">{{ number_format($listavend['basesuma'],2,',','.') }}</td>
-                                <td class="num">{{ number_format($listavend['preciodpro'],2,',','.') }}</td>
+                                <td class="num">{{ number_format($listavend['preciod'],2,',','.') }}</td>
                                 <td class="num">{{ number_format($listavend['resta'],2,',','.') }}</td>
                                 <td class="num">{{ number_format($utilidad*100,2,',','.') }} %</td>
                             </tr>

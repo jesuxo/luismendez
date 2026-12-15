@@ -570,7 +570,7 @@
                     <tr bgcolor="{{ $bgcolor }}" style="color:#2c3e50;">
                         <td align="left" class="codigo-prod-modal">{{ $index }}</td>
                         <td align="left" class="nombre-prod-modal">{{ $producto['descrip'] ?? '' }}</td>
-                        <td align="right" class="nombre-prod-modal">{{ number_format($producto['preciodpro'],2,',','.') ?? '' }}</td>
+                        <td align="right" class="nombre-prod-modal">{{ number_format($producto['preciod'],2,',','.') ?? '' }}</td>
                         <td align="right" class="nombre-prod-modal">{{ number_format($producto['preciod'],2,',','.')    ?? '' }}</td>
                         <td align="right" class="nombre-prod-modal">{{ number_format($producto['costod3'],2,',','.')    ?? '' }}</td>
 
@@ -581,7 +581,7 @@
                                     $arraycantdep[$depIndex] += $cantidad;
                                     $existdeps += $cantidad;
                                     $existdepstt += $cantidad;
-                                    $totalcost += $cantidad * ($producto['preciodpro'] ?? 0);
+                                    $totalcost += $cantidad * ($producto['preciod'] ?? 0);
                                     $tieneStock = true;
                                 }
                             @endphp

@@ -227,8 +227,8 @@ class SaprodController extends Controller
                                 'excedente_disponible' => (int) $excedenteMaximo,
                                 'cantidad_sugerida' => (int) $cantidadTransferir,
                                 'ventas_periodo_destino' => (int) $ventasDestino,
-                                'precio' => (float) $producto->preciodpro,
-                                'costo' => (float) $producto->costod
+                                'precio' => (float) $producto->costod,
+                                'costo' => (float) $producto->preciod
                             ];
                         }
                     }
@@ -879,7 +879,7 @@ class SaprodController extends Controller
             $datainst .= " and codalte like '$codalte%' ";
 
         $datos = Saitemfac::whereRaw("TipoFac in ('A','B')")
-            ->selectRaw("fk_sucursal, CodItem, SUM(Cantidad*Signo) as salidas, SUM(Cantidad*costodoriginal*Signo) as costod, SUM(Cantidad*preciod*Signo) as preciodpro")
+            ->selectRaw("fk_sucursal, CodItem, SUM(Cantidad*Signo) as salidas, SUM(Cantidad*costodoriginal*Signo) as costod, SUM(Cantidad*preciod*Signo) as preciod")
             ->with(['sucursal', 'producto.instancia' => function($q) use($datainst) {
                 if($datainst != ''){
                     $q->whereRaw($datainst);
@@ -945,7 +945,7 @@ class SaprodController extends Controller
 
                     $cantidadprod[$prodsuc->CodItem . $prodsuc->sucursal->id] += $prodsuc->salidas;
                     $costodprod  [$prodsuc->CodItem . $prodsuc->sucursal->id] += $prodsuc->costod;
-                    $preciodprod [$prodsuc->CodItem . $prodsuc->sucursal->id] += $prodsuc->preciodpro;
+                    $preciodprod [$prodsuc->CodItem . $prodsuc->sucursal->id] += $prodsuc->preciod;
                 }
             }
 
@@ -976,7 +976,7 @@ class SaprodController extends Controller
 
                     $cantidadprod[$prodsuc->CodItem] += $prodsuc->salidas;
                     $costodprod  [$prodsuc->CodItem] += $prodsuc->costod;
-                    $preciodprod [$prodsuc->CodItem] += $prodsuc->preciodpro;
+                    $preciodprod [$prodsuc->CodItem] += $prodsuc->preciod;
                 }
             }
 
@@ -1245,7 +1245,7 @@ class SaprodController extends Controller
         $comercialid = $sucursal->fk_comercial;
         $codinst     = $request->codinst;
 
-        $sqlcostoinv = "SELECT a.preciodant, a.preciodpro, a.descrip, a.codprod, e.codubic, b.existen, e.descrip as deposito
+        $sqlcostoinv = "SELECT   a.descrip, a.codprod, e.codubic, b.existen, e.descrip as deposito
 								from   saprod a , saexis b, sasucursal c, sainsta d, sadepo e
 								where  a.codprod = b.codprod
                                 and b.fk_sucursal = c.id
@@ -1272,7 +1272,7 @@ class SaprodController extends Controller
         $codalte     = $request->codalte;
         $len         = strlen($codalte);
 
-        $sqlcostoinv = "SELECT a.preciodant, a.preciodpro, a.preciod, a.descrip, a.codprod, e.codubic, b.existen, e.descrip as deposito
+        $sqlcostoinv = "SELECT   a.preciod, a.descrip, a.codprod, e.codubic, b.existen, e.descrip as deposito
 								from   saprod a , saexis b, sasucursal c, sainsta d, sadepo e
 								where  a.codprod = b.codprod
                                 and b.fk_sucursal = c.id
@@ -1339,7 +1339,7 @@ class SaprodController extends Controller
         }
 
         // Consulta
-        $sqlcostoinv = "SELECT a.preciodant, a.preciodpro, a.preciod, a.costod3, a.descrip, a.descrip2,
+        $sqlcostoinv = "SELECT   a.preciod, a.costod3, a.descrip, a.descrip2,
                            a.codprod, e.codubic, b.existen, e.descrip as deposito
                     FROM saprod a
                     INNER JOIN saexis b ON a.codprod = b.codprod
@@ -1366,10 +1366,8 @@ class SaprodController extends Controller
                 $productos[$producto->codprod] = [
                     'descrip'    => $producto->descrip,
                     'descrip2'   => $producto->descrip2,
-                    'preciodpro' => $producto->preciodpro,
                     'preciod'    => $producto->preciod,
                     'costod3'    => $producto->costod3,
-                    'preciodant' => $producto->preciodant ?? 0,
                 ];
             }
 
@@ -1440,7 +1438,7 @@ class SaprodController extends Controller
         foreach($productos as $codprod => $producto) {
             if(isset($existenciasFiltradas[$codprod])) {
                 foreach($existenciasFiltradas[$codprod] as $cantidad) {
-                    $totalcost += $cantidad * ($producto['preciodpro'] ?? 0);
+                    $totalcost += $cantidad * ($producto['preciod'] ?? 0);
                     $existdepstt += $cantidad;
                 }
             }
@@ -1607,10 +1605,8 @@ class SaprodController extends Controller
                     $newprod->fill($request->all());
                     $newprod->codprod   = substr($request->codprod,0,15);
 
-                    if(isset($request->preciodpro) and $request->preciodpro >0) {
-                        $newprod->preciodant  = 0;
-                        $newprod->preciod     = $request->preciodpro;
-                        $newprod->preciodpro  = $request->preciodpro;
+                    if(isset($request->preciod) and $request->preciod >0) {
+                        $newprod->preciod     = $request->preciod;
                     }
                     if(isset($request->costod3) and $request->costod3 >0) {
                         $newprod->costod  = $request->costod3;
@@ -1679,34 +1675,9 @@ class SaprodController extends Controller
                 $preciod = str_replace(",", '.', $preciod);
             $producto->preciod = $preciod;
         }
-        /////////////////////////////////////////////
-        if(isset($request->preciodpro)) {
-            $preciodpro = $request->preciodpro;
-            $coma = substr_count($preciodpro, ',');
-            $punto = substr_count($preciodpro, '.');
 
-            if ($coma > 0 and $punto > 0) {
-                $preciodpro = str_replace(".", '', $preciodpro);
-                $preciodpro = str_replace(",", '.', $preciodpro);
-            }
-            if ($coma > 0 and !$punto)
-                $preciodpro = str_replace(",", '.', $preciodpro);
-            $producto->preciodpro = $preciodpro;
-        }
         /////////////////////////////////////////////
-        if(isset($request->preciodant)) {
-            $preciodant = $request->preciodant;
-            $coma = substr_count($preciodant, ',');
-            $punto = substr_count($preciodant, '.');
 
-            if ($coma > 0 and $punto > 0) {
-                $preciodant = str_replace(".", '', $preciodant);
-                $preciodant = str_replace(",", '.', $preciodant);
-            }
-            if ($coma > 0 and !$punto)
-                $preciodant = str_replace(",", '.', $preciodant);
-            $producto->preciodant = $preciodant;
-        }
         ////////////////////////////////////////////////////////////////////////////
         if(isset($request->costod) ) {
             $costod = $request->costod;
@@ -1797,7 +1768,6 @@ class SaprodController extends Controller
                 $newprod->fill($request->all());
                 $newprod->codprod   = $codprod;
                 $newprod->preciod   = 0;
-                $newprod->preciodpro= 0;
                 $newprod->costod    =  0;
                 if($comercial->id == 1 or $comercial->id == 2 or $comercial->id == 3){  $newprod->esexento = 1; }else{$newprod->esexento = 0;}
                 $newprod->costod2   =  0;
@@ -1846,8 +1816,6 @@ class SaprodController extends Controller
                 'descrip'    => $producto->descrip,
                 'refere'     => $producto->refere,
                 'marca'      => $producto->marca,
-                'preciodant' => $producto->preciodant ?? 0,
-                'preciodpro' => $producto->preciodpro ?? 0,
                 'preciod'    => $producto->preciod ?? 0,
                 'costod'     => $producto->costod ?? 0,
                 'costod2'    => $producto->costod2 ?? 0,
